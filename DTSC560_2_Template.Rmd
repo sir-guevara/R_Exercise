@@ -1,0 +1,277 @@
+---
+title: "DTSC 560 Module 2 Assignment: Cluster Analysis"
+Student Name: Guevara Meh Meh Che
+output: html_notebook
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+# R Notebook Instructions
+
+This is an [R Markdown](http://rmarkdown.rstudio.com) Notebook. When you
+execute code within the notebook, the results appear beneath the code.
+
+Try executing a chunk by clicking the *Run* button within the chunk or
+by placing your cursor inside it and pressing *Ctrl+Shift+Enter*.
+
+Add a new chunk by clicking the *Insert Chunk* button on the toolbar or
+by pressing *Ctrl+Alt+I*.
+
+When you save the notebook, an HTML file containing the code and output
+will be saved alongside it (click the *Preview* button or press
+*Ctrl+Shift+K* to preview the HTML file).
+
+The preview shows you a rendered HTML copy of the contents of the
+editor. Consequently, unlike *Knit*, *Preview* does not run any R code
+chunks. Instead, the output of the chunk when it was last run in the
+editor is displayed.
+
+You can show or hide the outline using the "Outline" button inside of
+the source pane.
+
+You can view this notebook in Source mode or in Visual mode by clicking
+on the view you want to use in the Source pane.
+
+# DTSC560 Assignment Directions
+
+Use this template to complete the assignment, following the directions
+provided in Brightspace. To unlock the quiz, you must first upload the
+assignment file. The upload itself is not graded; instead, you will
+answer quiz questions based on the output generated in this notebook.
+You may add additional text and code blocks as needed
+
+# Assignment Set Up
+
+load libraries, set working directory, read in data set
+
+```{r}
+#install.packages("cluster")
+#install.packages("fpc")
+#install.packages("dplyr")
+
+library(dplyr)
+library(fpc)
+library(cluster)
+
+employees <- read.csv("Employees.csv")
+
+```
+
+# Part 1: K-means Cluster Analysis
+
+Conduct a k-means cluster analysis using the four variables specified on
+the assignment directions.
+
+## Step 1)
+
+```{r}
+data <- employees %>%
+  select(Age, MonthlyIncome, PercentSalaryHike, YearsAtCompany)
+
+set.seed(42)
+scaled_data <- scale(data)
+
+```
+
+## Step 2)
+
+```{r}
+wss <- function(k) {
+  kmeans(scaled_data, centers = k, nstart = 10)$tot.withinss
+}
+
+```
+
+## Step 3)
+
+```{r}
+k.values <- 1:10
+wss.values <- sapply(k.values, wss)
+
+
+plot(k.values, wss.values, type="b", pch=19, frame=FALSE,
+     xlab="Number of clusters K",
+     ylab="Total within-clusters sum of squares")
+
+```
+
+### Quiz Question #1: Within-Cluster Sum of Square
+
+## Step 4)
+
+```{r}
+kmeans4 <- kmeans(scaled_data, centers = 4, nstart = 1000)
+
+```
+
+## Step 5)
+
+```{r}
+
+str(kmeans4)
+```
+
+### Quiz Question #2: 717
+
+### Quiz Question #3: 135
+
+## Step 6)
+
+```{r}
+d <- dist(scaled_data)
+cluster_stats <- cluster.stats(d, kmeans4$cluster)
+cluster_stats$avg.between.matrix
+```
+
+### Quiz Question #4: **1.04**
+
+### Quiz Question #5: 3.663
+
+### Quiz Question #6: 1.646
+
+## Step 7)
+
+```{r}
+employees$Cluster <- kmeans4$cluster
+
+```
+
+## Step 8)
+
+```{r}
+colMeans(data)
+```
+
+### Quiz Question #7: \$6,502.93
+
+## Step 9)z
+
+```{r}
+
+aggregate(data, by = list(Cluster = employees$Cluster), mean)
+
+```
+
+### Quiz Question #8: Second highest earning,
+
+### Quiz Question #9: They are the top earners
+
+### Quiz Question #10: lowest average earners
+
+# Part 2: Hierarchical Cluster Analysis
+
+Conduct a hierarchical cluster analysis using the four variables
+specified in the assignment directions. Note that the video example for
+this module applies hierarchical cluster analysis using categorical
+variables, but in this case, we conduct a hierarchical cluster analysis
+using the same four continuous variables that we used in the k-means
+cluster analysis.
+
+## Step 1)
+
+```{r}
+
+
+```
+
+## Step 2)
+
+```{r}
+
+dist_matrix <- dist(scaled_data, method = "euclidean")
+
+```
+
+## Step 3)
+
+```{r}
+
+hc <- hclust(dist_matrix, method = "ward.D")
+
+```
+
+### Quiz Question #11: The statement that is **NOT true** about Ward's method is that it is designed to be used with categorical or binary data
+
+## Step 4)
+
+```{r}
+plot(hc, labels = FALSE, hang = -1,
+     main = "Hierarchical Clustering Dendrogram")
+
+```
+
+## Step 5)
+
+```{r}
+
+hc_clusters <- cutree(hc, k = 4)
+
+```
+
+## Step 6)
+
+```{r}
+employees$ClusterHier <- hc_clusters
+
+
+```
+
+## Step 7)
+
+```{r}
+
+table(hc_clusters)
+
+```
+
+### Quiz Question #12: 601
+
+### Quiz Question #13: 193
+
+## Step 8)
+
+```{r}
+colMeans(data)
+```
+
+## Step 9)
+
+```{r}
+
+aggregate(data, by = list(Cluster = employees$ClusterHier), mean)
+
+```
+
+### Quiz Question #14:
+
+**Average Age:** \~34.8 years, **Average Monthly Income:** \~\$4,912,
+**Average Percent Salary Hike:** \~19.42%, **Average Years at Company:**
+\~5.7 years
+
+### Quiz Question #15:
+
+**Average Age:** \~47.5 years, **Average Monthly Income:**
+\~\$16,272,**Average Percent Salary Hike:** \~15.02%, **Average Years at
+Company:** \~15.38 years
+
+### Quiz Question #16:
+
+K-means Cluster 2 and Hierarchical Cluster 1: Both clusters represent
+employees who are younger, have a moderate income, but show a high
+percentage salary hike.
+
+K-means Cluster 1 and Hierarchical Cluster 3: Both clusters represent
+employees who are older, have a high monthly income, and have been with
+the company for a long time.
+
+This material is for enrolled students' academic use only and protected
+under U.S. Copyright Laws. This content must not be shared outside the
+confines of this course, in line with Eastern University's academic
+integrity policies. Unauthorized reproduction, distribution, or
+transmission of this material, including but not limited to posting on
+third-party platforms like GitHub, is strictly prohibited and may lead
+to disciplinary action. You may not alter or remove any copyright or
+other notice from copies of any content taken from BrightSpace or
+Eastern University’s website. © Copyright Notice 2024, Eastern
+University - All Rights Reserved
